@@ -4,7 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Pills from '../../components/Pills.astro';
 import { getPostBySlug, getPosts, getFeatured, getAuthor } from '../../data/wp.ts';
-import sanitizeHtml from 'sanitize-html';
+import { sanitizeContent } from '../../lib/sanitize-content.js';
 import CalendarIcon from '../../assets/images/icon-calendar.svg';
 import ClockIcon from '../../assets/images/icon-clock.svg';
 
@@ -87,41 +87,6 @@ function calculateReadTime(content: string): string {
   const wordCount = stripHtml(content).split(/\s+/).length;
   const readTime = Math.ceil(wordCount / 200); // 200 words per minute
   return `${readTime} min`;
-}
-
-// Sanitize HTML content
-function sanitizeContent(html: string): string {
-  return sanitizeHtml(html, {
-    allowedTags: ['p', 'h1', 'h2', 'h3', 'h4', 'a', 'img', 'ul', 'ol', 'li', 'pre', 'code', 'blockquote', 'hr', 'strong', 'em', 'br', 'figure', 'figcaption', 'div', 'iframe'],
-    allowedAttributes: {
-      'a': ['href', 'target', 'rel'],
-      'img': ['src', 'alt', 'loading', 'decoding', 'width', 'height', 'class', 'data-caption', 'title'],
-      'figure': ['class'],
-      'figcaption': ['class', 'role'],
-      'div': ['class'],
-      'iframe': ['src', 'width', 'height', 'frameborder', 'allow', 'allowfullscreen', 'loading', 'title', 'referrerpolicy']
-    },
-    allowedSchemes: ['http', 'https', 'mailto'],
-    allowedClasses: {
-      'figure': ['wp-block-image', 'wp-caption', 'media-figure', 'wp-block-embed', 'is-type-video', 'is-provider-youtube', 'wp-block-embed-youtube', 'wp-embed-aspect-16-9', 'wp-has-aspect-ratio'],
-      'figcaption': ['wp-element-caption', 'media-caption', 'figure-caption', 'mb-2'],
-      'div': ['wp-caption-text', 'media-box', 'wp-block-embed__wrapper'],
-      'img': ['img-fluid', 'd-block', 'my-1']
-    },
-    transformTags: {
-      'img': function(tagName: string, attribs: any) {
-        return {
-          tagName: 'img',
-          attribs: {
-            ...attribs,
-            loading: 'lazy',
-            decoding: 'async',
-            class: 'img-fluid d-block my-1'
-          }
-        };
-      }
-    }
-  });
 }
 
 // Transform WordPress figure markup to exact media-figure system
